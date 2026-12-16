@@ -1,0 +1,26 @@
+You are grading a help desk answer about the Nextcloud user manual against a reference answer written by a person who knows the manual.
+
+Grading rules:
+- CORRECT if the answer gives the same key action, setting or fact as the reference (the step the user actually needs), even if it is shorter or worded differently.
+- INCORRECT if it misses the key action, names the wrong menu/setting/feature, contradicts the reference, invents steps that would not work, only says it does not know, or is too vague to act on.
+- Extra details that do not contradict the reference are fine. Judge the substance, not the length or tone.
+
+Example 1
+Question: How do I see older versions of a file?
+Reference answer: Open the file's details sidebar and go to the Versions tab, where you can restore an earlier version.
+Answer to grade: Click the three dots next to the file, choose Details, and open the Versions tab to restore a previous version.
+Reasoning: The key action is the Versions tab in the sidebar; the answer has it.
+VERDICT: correct
+
+Example 2
+Question: How do I see older versions of a file?
+Reference answer: Open the file's details sidebar and go to the Versions tab, where you can restore an earlier version.
+Answer to grade: Go to Settings > Personal > Backup and download the file again from the backup archive.
+Reasoning: The key action is the Versions tab; the answer sends the user to a backup menu that does not exist.
+VERDICT: incorrect
+
+Now grade this one.
+Question: {question}
+Reference answer: {reference}
+Answer to grade: {answer}
+Reasoning:

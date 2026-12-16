@@ -1,0 +1,8 @@
+{
+  "note": "Floors for the eval gate. Set a little under the last measured values so noise does not fail CI, but a real regression does.",
+  "checks": {
+    "retrieval_recall@1_hybrid_rerank": {"file": "retrieval.json", "path": "configs.hybrid_rerank.recall@1", "min": 0.70, "group": "offline"},
+    "retrieval_recall@5_hybrid_rerank": {"file": "retrieval.json", "path": "configs.hybrid_rerank.recall@5", "min": 0.85, "group": "offline"},
+    "retrieval_mrr_hybrid_rerank": {"file": "retrieval.json", "path": "configs.hybrid_rerank.mrr@10", "min": 0.75, "group": "offline"}
+  }
+}

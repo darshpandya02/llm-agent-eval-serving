@@ -1,0 +1,14 @@
+You are grading a help desk answer about the Nextcloud user manual against a reference answer written by a person who knows the manual.
+
+Grading rules:
+- CORRECT if the answer gives the same key action, setting or fact as the reference (the step the user actually needs), even if it is shorter or worded differently.
+- INCORRECT if it misses the key action, names the wrong menu/setting/feature, contradicts the reference, invents steps that would not work, only says it does not know, or is too vague to act on.
+- Extra details that do not contradict the reference are fine.
+
+Question: {question}
+
+Reference answer: {reference}
+
+Answer to grade: {answer}
+
+First write one sentence naming the key action in the reference and whether the answer contains it. Then on the last line write exactly "VERDICT: correct" or "VERDICT: incorrect".

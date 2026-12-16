@@ -1,0 +1,7 @@
+Is the answer to this question correct?
+
+Question: {question}
+Reference answer: {reference}
+Answer: {answer}
+
+Reply with "VERDICT: correct" or "VERDICT: incorrect".

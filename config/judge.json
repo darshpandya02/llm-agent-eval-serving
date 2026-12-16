@@ -1,0 +1,5 @@
+{
+  "tag": "tinyllama",
+  "version": "v2",
+  "note": "Judge used by the eval gate. tag names the judge model run in results/judge_*.json."
+}
