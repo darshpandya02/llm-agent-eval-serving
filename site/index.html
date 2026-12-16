@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM Agent Eval Pipeline and Serving</title>
+<style>
+body{font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:40px auto;padding:0 20px;color:#1d1d1f}
+h1{font-size:28px;margin-bottom:4px}h2{margin-top:36px;font-size:20px;border-bottom:1px solid #ddd;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border:1px solid #ddd;padding:6px 10px;text-align:left}th{background:#f5f5f7}
+code{background:#f5f5f7;padding:1px 5px;border-radius:4px;font-size:14px}.muted{color:#6e6e73}.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:13px}
+.ran{background:#e3f6e8;color:#1b6b34}.smoke{background:#fff4d6;color:#8a5a00}.not{background:#f2f2f2;color:#555}a{color:#0066cc}
+</style></head><body>
+<h1>LLM Agent Eval Pipeline and Serving</h1>
+<p class="muted">RAG agent over the Nextcloud user manual: golden set, LLM judge, CI eval gate, hybrid retrieval (BM25, FAISS, cross-encoder reranker), and LLaMA-architecture models served with vLLM on Kubernetes behind FastAPI, with routing of simple questions to a smaller model. Rebuilt from scratch in 2026; the original 2023 code was not preserved.</p>
+<p><a href="https://github.com/darshpandya02/llm-agent-eval-serving">Source on GitHub</a>. This page is a static summary of measured results; the model servers need a GPU (or a slow CPU setup) and are not hosted publicly.</p>
+
+<h2>Retrieval <span class="tag ran">measured</span></h2>
+<p>52 golden questions, 457 chunks. recall@k = share of questions with a gold chunk in the top k.</p>
+<table><tr><th>Config</th><th>R@1</th><th>R@5</th><th>MRR@10</th></tr>
+<tr><td>BM25 only</td><td>0.558</td><td>0.808</td><td>0.663</td></tr>
+<tr><td>FAISS dense only (bge-small)</td><td>0.635</td><td>0.885</td><td>0.750</td></tr>
+<tr><td>Hybrid (RRF)</td><td>0.654</td><td>0.904</td><td>0.732</td></tr>
+<tr><td><b>Hybrid + MiniLM rerank</b></td><td><b>0.750</b></td><td><b>0.904</b></td><td><b>0.816</b></td></tr></table>
+<p>Most of the gain comes from the cross-encoder reranker. Every change runs through 35 offline tests and this retrieval gate in CI.</p>
+
+<h2>Serving on Kubernetes <span class="tag smoke">smoke test</span></h2>
+<p>vLLM 0.35.0 (arm64 CPU image) in a local kind cluster, TinyLlama-1.1B-Chat (large) and SmolLM2-360M (small), both LlamaForCausalLM. The FastAPI pod answered real <code>/ask</code> requests through the cluster.</p>
+<table><tr><th>Run</th><th>req/s</th><th>output tok/s</th><th>p50</th><th>p99</th></tr>
+<tr><td>concurrency 1</td><td>0.145</td><td>4.63</td><td>6.92 s</td><td>7.97 s</td></tr>
+<tr><td>concurrency 8</td><td>0.339</td><td>10.83</td><td>23.55 s</td><td>23.61 s</td></tr></table>
+<p class="muted">CPU-only samples. The batch size / KV cache grid (<code>make bench</code>) and the GPU overlay are written but not yet run.</p>
+
+<h2>Judge and routing <span class="tag not">in progress</span></h2>
+<ul>
+<li>Judge: prompt-versioned (v1-v3) with accuracy, Cohen's kappa and a confusion matrix against hand labels. Hand labeling of the 52 answers is pending, so no agreement number is published yet.</li>
+<li>Router: a heuristic sends 14 of 52 golden questions to the small model. The cost-per-answer comparison (routed vs always-large) needs small-model answers and is not run yet.</li>
+</ul>
+
+<h2>Run it</h2>
+<table><tr><th>Action</th><th>Command</th></tr>
+<tr><td>Install</td><td><code>uv sync</code></td></tr>
+<tr><td>Build index</td><td><code>make index</code></td></tr>
+<tr><td>Retrieval eval + gate</td><td><code>make eval-offline</code></td></tr>
+<tr><td>Tests</td><td><code>make test</code></td></tr>
+<tr><td>vLLM + API on kind</td><td><code>scripts/download_models.sh && make kind-up</code></td></tr>
+<tr><td>Label answers</td><td><code>uv run python label.py</code></td></tr>
+<tr><td>Judge agreement</td><td><code>uv run python scripts/run_judge.py --versions v1 v2 v3</code></td></tr>
+<tr><td>Serving benchmark grid</td><td><code>make bench</code></td></tr>
+<tr><td>Routing cost comparison</td><td><code>make routing</code></td></tr>
+<tr><td>Full gate</td><td><code>make eval</code></td></tr></table>
+</body></html>
