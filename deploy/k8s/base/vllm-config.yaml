@@ -1,0 +1,33 @@
+# vLLM engine knobs. scripts/bench_serving.py patches these and restarts the
+# Deployment for every point of the benchmark grid.
+#   MAX_NUM_SEQS     --max-num-seqs: how many sequences the scheduler batches per step
+#   KV_CACHE_GB      VLLM_CPU_KVCACHE_SPACE: KV cache size on the CPU backend (whole GiB)
+#   VLLM_EXTRA_ARGS  anything else; the GPU overlay puts --gpu-memory-utilization here,
+#                    which is the KV cache knob on GPUs
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vllm-large-config
+  namespace: llm
+data:
+  MODEL_PATH: /models/TinyLlama-1.1B-Chat-v1.0
+  SERVED_MODEL_NAME: tinyllama-1.1b-chat
+  MAX_NUM_SEQS: "16"
+  KV_CACHE_GB: "1"
+  MAX_MODEL_LEN: "2048"
+  DTYPE: float16
+  VLLM_EXTRA_ARGS: ""
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vllm-small-config
+  namespace: llm
+data:
+  MODEL_PATH: /models/SmolLM2-360M-Instruct
+  SERVED_MODEL_NAME: smollm2-360m-instruct
+  MAX_NUM_SEQS: "16"
+  KV_CACHE_GB: "1"
+  MAX_MODEL_LEN: "2048"
+  DTYPE: float16
+  VLLM_EXTRA_ARGS: ""

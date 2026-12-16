@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-api
+  namespace: llm
+  labels: {app: agent-api}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: agent-api}
+  template:
+    metadata:
+      labels: {app: agent-api}
+    spec:
+      containers:
+        - name: api
+          image: agent-api:local      # built by scripts/kind_up.sh and loaded with `kind load`
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: LARGE_BASE_URL, value: "http://vllm-large:8000/v1"}
+            - {name: LARGE_MODEL, value: tinyllama-1.1b-chat}
+            - {name: SMALL_BASE_URL, value: "http://vllm-small:8000/v1"}
+            - {name: SMALL_MODEL, value: smollm2-360m-instruct}
+            - {name: ROUTING, value: "on"}
+            - {name: OMP_NUM_THREADS, value: "2"}
+          ports:
+            - {containerPort: 8080, name: http}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 30
+          resources:
+            requests: {cpu: "500m", memory: 768Mi}
+            limits: {memory: 2Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-api
+  namespace: llm
+spec:
+  type: NodePort
+  selector: {app: agent-api}
+  ports:
+    - {port: 8080, targetPort: http, nodePort: 30080, name: http}

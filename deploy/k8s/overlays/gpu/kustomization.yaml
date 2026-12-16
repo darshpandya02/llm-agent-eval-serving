@@ -1,0 +1,31 @@
+# GPU variant (not run here: the dev machine has no NVIDIA GPU).
+# Swaps in the CUDA image, asks for one GPU per engine, and moves the KV cache
+# knob to --gpu-memory-utilization. Models come from a PVC instead of a hostPath.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+  - pvc.yaml
+images:
+  - name: vllm/vllm-openai-cpu
+    newName: vllm/vllm-openai
+    newTag: latest
+patches:
+  - path: gpu-patch.yaml
+    target: {kind: Deployment, name: "vllm-(large|small)"}
+  - patch: |-
+      apiVersion: v1
+      kind: ConfigMap
+      metadata: {name: vllm-large-config, namespace: llm}
+      data:
+        DTYPE: bfloat16
+        MAX_NUM_SEQS: "64"
+        VLLM_EXTRA_ARGS: "--gpu-memory-utilization 0.90"
+  - patch: |-
+      apiVersion: v1
+      kind: ConfigMap
+      metadata: {name: vllm-small-config, namespace: llm}
+      data:
+        DTYPE: bfloat16
+        MAX_NUM_SEQS: "64"
+        VLLM_EXTRA_ARGS: "--gpu-memory-utilization 0.90"

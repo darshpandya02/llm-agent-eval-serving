@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm-large
+  namespace: llm
+  labels: {app: vllm-large}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate   # one engine at a time: two copies of the weights do not fit next to each other on the kind node
+  selector:
+    matchLabels: {app: vllm-large}
+  template:
+    metadata:
+      labels: {app: vllm-large}
+    spec:
+      enableServiceLinks: false   # keep k8s from injecting VLLM_* service env vars that vLLM tries to parse
+      containers:
+        - name: vllm
+          image: vllm/vllm-openai-cpu:latest
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-c"]
+          args:
+            - >-
+              exec vllm serve "$MODEL_PATH"
+              --served-model-name "$SERVED_MODEL_NAME"
+              --host 0.0.0.0 --port 8000
+              --dtype "$DTYPE"
+              --max-model-len "$MAX_MODEL_LEN"
+              --max-num-seqs "$MAX_NUM_SEQS"
+              $VLLM_EXTRA_ARGS
+          envFrom:
+            - configMapRef: {name: vllm-large-config}
+          env:
+            - name: VLLM_CPU_KVCACHE_SPACE
+              valueFrom: {configMapKeyRef: {name: vllm-large-config, key: KV_CACHE_GB}}
+            - {name: HF_HUB_OFFLINE, value: "1"}
+          ports:
+            - {containerPort: 8000, name: http}
+          startupProbe:          # weight load + torch.compile warm-up takes minutes on CPU
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+            failureThreshold: 90
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: "4", memory: 3Gi}
+            limits: {memory: 6Gi}
+          volumeMounts:
+            - {name: models, mountPath: /models, readOnly: true}
+            - {name: dshm, mountPath: /dev/shm}
+      volumes:
+        - name: models
+          hostPath: {path: /models, type: Directory}
+        - name: dshm               # vLLM needs more shared memory than the 64 MiB default
+          emptyDir: {medium: Memory, sizeLimit: 1Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm-large
+  namespace: llm
+spec:
+  type: NodePort
+  selector: {app: vllm-large}
+  ports:
+    - {port: 8000, targetPort: http, nodePort: 30001, name: http}
