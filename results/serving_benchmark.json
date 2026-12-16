@@ -1,0 +1,44 @@
+{
+  "runs": {
+    "smoke|tinyllama|max_num_seqs=8|kv=1|concurrency=1": {
+      "requests": 2,
+      "concurrency": 1,
+      "max_tokens": 32,
+      "wall_s": 13.84,
+      "req_per_s": 0.1445,
+      "output_tokens_per_s": 4.63,
+      "total_tokens_per_s": 85.0,
+      "prompt_tokens": 1112,
+      "completion_tokens": 64,
+      "latency_p50_s": 6.92,
+      "latency_p99_s": 7.97,
+      "ttft_p50_s": 1.78,
+      "ttft_p99_s": 3.03,
+      "model": "tinyllama-1.1b-chat",
+      "max_num_seqs": null,
+      "kv_cache_gb": null,
+      "restart_s": null,
+      "measured_at": "2026-12-16T17:19:33+00:00"
+    },
+    "smoke|tinyllama|max_num_seqs=8|kv=1|concurrency=8": {
+      "requests": 8,
+      "concurrency": 8,
+      "max_tokens": 32,
+      "wall_s": 23.63,
+      "req_per_s": 0.3386,
+      "output_tokens_per_s": 10.83,
+      "total_tokens_per_s": 211.99,
+      "prompt_tokens": 4753,
+      "completion_tokens": 256,
+      "latency_p50_s": 23.55,
+      "latency_p99_s": 23.61,
+      "ttft_p50_s": 14.02,
+      "ttft_p99_s": 20.29,
+      "model": "tinyllama-1.1b-chat",
+      "max_num_seqs": null,
+      "kv_cache_gb": null,
+      "restart_s": null,
+      "measured_at": "2026-12-16T17:19:57+00:00"
+    }
+  }
+}

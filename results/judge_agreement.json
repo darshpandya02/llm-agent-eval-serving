@@ -1,0 +1,23 @@
+{
+  "tinyllama": {
+    "judge_model": "tinyllama-1.1b-chat",
+    "label_file": "golden/labels_provisional_unreviewed.jsonl",
+    "labels_are_provisional": true,
+    "versions": {
+      "v1": {
+        "n": 52,
+        "agree": 28,
+        "accuracy": 0.538,
+        "cohen_kappa": 0.0,
+        "confusion_positive_is_correct": {
+          "tp": 28,
+          "fp": 24,
+          "fn": 0,
+          "tn": 0
+        },
+        "unparsed": 0,
+        "labels_correct_share": 0.538
+      }
+    }
+  }
+}
